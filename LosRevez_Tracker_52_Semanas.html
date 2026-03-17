@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Los Revéz — Plan 52 Semanas</title>
+<style>
+  :root {
+    --black: #0D0D0D;
+    --gold: #B8972A;
+    --red: #C0272D;
+    --white: #FFFFFF;
+    --lgray: #F5F5F5;
+    --mgray: #888888;
+    --dgray: #2D2D2D;
+    --pending: #FFF3CD;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Arial', sans-serif; background: #111; color: var(--dgray); min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    background: var(--black);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--gold);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .logo { font-size: 24px; font-weight: 900; color: var(--white); letter-spacing: 2px; }
+  .logo span { color: var(--gold); }
+  .header-sub { font-size: 12px; color: var(--mgray); letter-spacing: 1px; text-transform: uppercase; }
+  .week-badge {
+    background: var(--red);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* MAIN LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+
+  /* WEEK NAVIGATOR */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--white);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .nav-btn {
+    background: var(--black);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background 0.2s;
+  }
+  .nav-btn:hover { background: var(--red); }
+  .nav-btn:disabled { background: #ccc; cursor: default; }
+  .week-info { text-align: center; }
+  .week-number { font-size: 36px; font-weight: 900; color: var(--black); line-height: 1; }
+  .week-date { font-size: 13px; color: var(--mgray); margin-top: 4px; }
+  .week-progress { display: flex; gap: 3px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+  .progress-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #ddd; cursor: pointer; transition: all 0.2s;
+  }
+  .progress-dot.done { background: var(--gold); }
+  .progress-dot.current { background: var(--red); transform: scale(1.3); }
+  .progress-dot:hover { transform: scale(1.4); }
+
+  /* CURRENT WEEK CARD */
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 16px;
+  }
+  .phase-badge {
+    background: var(--black);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .area-badge {
+    background: var(--lgray);
+    color: var(--dgray);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--mgray);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .action-text {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--dgray);
+    margin-bottom: 20px;
+  }
+
+  /* KPI BOX */
+  .kpi-box {
+    background: #FFF8E7;
+    border-left: 4px solid var(--gold);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 20px;
+  }
+  .kpi-box .section-label { color: var(--gold); }
+  .kpi-text { font-size: 14px; font-weight: 600; color: var(--dgray); }
+
+  /* CHECKLIST */
+  .checklist { margin-bottom: 20px; }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item input[type="checkbox"] {
+    width: 18px; height: 18px; margin-top: 2px; cursor: pointer;
+    accent-color: var(--red); flex-shrink: 0;
+  }
+  .check-label {
+    font-size: 14px;
+    color: var(--dgray);
+    line-height: 1.5;
+    transition: all 0.2s;
+  }
+  .check-item.checked .check-label {
+    text-decoration: line-through;
+    color: var(--mgray);
+  }
+
+  /* ADD TASK */
+  .add-task {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .add-task input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid #eee;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: Arial;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .add-task input:focus { border-color: var(--red); }
+  .add-task input::placeholder { color: #bbb; }
+  .add-btn {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .add-btn:hover { background: #a01f24; }
+
+  /* NOTES */
+  .notes-area {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #eee;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: Arial;
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+    color: var(--dgray);
+  }
+  .notes-area:focus { border-color: var(--gold); }
+  .notes-area::placeholder { color: #bbb; }
+  .save-note {
+    margin-top: 8px;
+    background: var(--gold);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.2s;
+  }
+  .save-note:hover { background: #9a7d22; }
+  .save-confirm {
+    font-size: 12px;
+    color: #2D7D46;
+    margin-left: 10px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .save-confirm.show { opacity: 1; }
+
+  /* QUARTER OVERVIEW */
+  .quarter-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .quarter-card {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: all 0.2s;
+    border-top: 4px solid #ddd;
+  }
+  .quarter-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+  .quarter-card.active { border-top-color: var(--red); }
+  .quarter-card.q1 { border-top-color: #B8972A; }
+  .quarter-card.q2 { border-top-color: #C0272D; }
+  .quarter-card.q3 { border-top-color: #1565C0; }
+  .quarter-card.q4 { border-top-color: #2D7D46; }
+  .quarter-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--mgray); margin-bottom: 4px; }
+  .quarter-goal { font-size: 13px; font-weight: 700; color: var(--black); line-height: 1.3; margin-bottom: 8px; }
+  .quarter-kpi { font-size: 12px; color: var(--mgray); }
+  .quarter-progress-bar { height: 4px; background: #eee; border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .quarter-progress-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+  .q1 .quarter-progress-fill { background: #B8972A; }
+  .q2 .quarter-progress-fill { background: #C0272D; }
+  .q3 .quarter-progress-fill { background: #1565C0; }
+  .q4 .quarter-progress-fill { background: #2D7D46; }
+
+  /* PENDING TAG */
+  .pending-tag {
+    background: var(--pending);
+    border-left: 3px solid #E6A817;
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: #856404;
+    margin-bottom: 16px;
+  }
+
+  /* WEEK LIST MINI */
+  .week-list { display: none; }
+  .week-list.show { display: block; }
+  .week-mini {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.15s;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .week-mini:hover { background: var(--lgray); }
+  .week-mini.current { background: #FEF0F0; }
+  .week-mini-num { font-size: 13px; font-weight: 700; color: var(--red); width: 32px; }
+  .week-mini-phase { font-size: 12px; color: var(--mgray); width: 140px; }
+  .week-mini-action { font-size: 13px; color: var(--dgray); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .week-mini-area { font-size: 11px; background: var(--lgray); padding: 2px 8px; border-radius: 10px; color: var(--mgray); white-space: nowrap; }
+
+  .toggle-list-btn {
+    background: var(--lgray);
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dgray);
+    width: 100%;
+    margin-bottom: 12px;
+    text-align: left;
+    transition: background 0.2s;
+  }
+  .toggle-list-btn:hover { background: #e8e8e8; }
+
+  .status-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .status-dot.active { background: var(--red); }
+  .status-dot.done { background: var(--gold); }
+  .status-dot.future { background: #ddd; }
+  .status-text { font-size: 12px; color: var(--mgray); }
+
+  @media (max-width: 600px) {
+    .quarter-strip { grid-template-columns: repeat(2, 1fr); }
+    .header { padding: 16px; flex-direction: column; gap: 12px; }
+    .week-mini-phase { display: none; }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div>
+      <div class="logo">LOS <span>REVÉZ</span></div>
+      <div class="header-sub">Plan de Marketing · 52 Semanas · 2026–2027</div>
+    </div>
+  </div>
+  <div id="currentWeekBadge" class="week-badge">SEMANA 1</div>
+</div>
+
+<div class="container">
+
+  <!-- QUARTER OVERVIEW -->
+  <div class="quarter-strip">
+    <div class="quarter-card q1" onclick="jumpToWeek(1)">
+      <div class="quarter-label">Q1 · Sem 1–12</div>
+      <div class="quarter-goal">Consolidar lanzamiento y construir la base</div>
+      <div class="quarter-kpi">Meta: 1,500 monthly listeners</div>
+      <div class="quarter-progress-bar"><div class="quarter-progress-fill" id="q1bar" style="width:0%"></div></div>
+    </div>
+    <div class="quarter-card q2" onclick="jumpToWeek(13)">
+      <div class="quarter-label">Q2 · Sem 13–24</div>
+      <div class="quarter-goal">Operación Morat + Show de Lanzamiento</div>
+      <div class="quarter-kpi">Meta: 5,000 monthly listeners</div>
+      <div class="quarter-progress-bar"><div class="quarter-progress-fill" id="q2bar" style="width:0%"></div></div>
+    </div>
+    <div class="quarter-card q3" onclick="jumpToWeek(25)">
+      <div class="quarter-label">Q3 · Sem 25–36</div>
+      <div class="quarter-goal">Arena / Evento Propio + Grammy</div>
+      <div class="quarter-kpi">Meta: 10–25K monthly listeners</div>
+      <div class="quarter-progress-bar"><div class="quarter-progress-fill" id="q3bar" style="width:0%"></div></div>
+    </div>
+    <div class="quarter-card q4" onclick="jumpToWeek(37)">
+      <div class="quarter-label">Q4 · Sem 37–52</div>
+      <div class="quarter-goal">Capitalización + Sellos + Setup 2027</div>
+      <div class="quarter-kpi">Meta: 50K monthly listeners</div>
+      <div class="quarter-progress-bar"><div class="quarter-progress-fill" id="q4bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- WEEK NAVIGATOR -->
+  <div class="week-nav">
+    <button class="nav-btn" id="prevBtn" onclick="changeWeek(-1)">← Anterior</button>
+    <div class="week-info">
+      <div class="week-number" id="weekNum">SEMANA 1</div>
+      <div class="week-date" id="weekDate"></div>
+      <div class="status-row" style="justify-content:center; margin-top:6px;">
+        <div class="status-dot" id="statusDot"></div>
+        <div class="status-text" id="statusText"></div>
+      </div>
+      <div class="week-progress" id="weekDots"></div>
+    </div>
+    <button class="nav-btn" id="nextBtn" onclick="changeWeek(1)">Siguiente →</button>
+  </div>
+
+  <!-- CURRENT WEEK CARD -->
+  <div class="card">
+    <div class="card-header">
+      <div class="badges">
+        <span class="phase-badge" id="phaseLabel"></span>
+        <span class="area-badge" id="areaLabel"></span>
+      </div>
+      <button class="nav-btn" onclick="jumpToCurrentWeek()" style="font-size:12px; padding:6px 12px;">
+        Hoy →
+      </button>
+    </div>
+
+    <div class="section-label">ACCIÓN DE LA SEMANA</div>
+    <div class="action-text" id="actionText"></div>
+
+    <div class="kpi-box">
+      <div class="section-label">KPI DE LA SEMANA</div>
+      <div class="kpi-text" id="kpiText"></div>
+    </div>
+
+    <div id="pendingTag" class="pending-tag" style="display:none;">
+      ⚑ Pendiente de confirmar con la banda
+    </div>
+
+    <!-- CHECKLIST -->
+    <div class="section-label">TAREAS</div>
+    <div class="checklist" id="checklist"></div>
+    <div class="add-task">
+      <input type="text" id="newTaskInput" placeholder="Agregar tarea o idea nueva..." onkeydown="if(event.key==='Enter') addTask()" />
+      <button class="add-btn" onclick="addTask()">+ Agregar</button>
+    </div>
+
+    <!-- NOTES -->
+    <div class="section-label" style="margin-top:20px;">NOTAS E IDEAS</div>
+    <textarea class="notes-area" id="notesArea" placeholder="Ideas nuevas, cambios, observaciones de esta semana..."></textarea>
+    <div style="display:flex; align-items:center;">
+      <button class="save-note" onclick="saveNotes()">Guardar notas</button>
+      <span class="save-confirm" id="saveConfirm">✓ Guardado</span>
+    </div>
+  </div>
+
+  <!-- WEEK LIST TOGGLE -->
+  <button class="toggle-list-btn" onclick="toggleList()">
+    📋 Ver todas las semanas del plan
+  </button>
+  <div class="card week-list" id="weekList"></div>
+
+</div>
+
+<script>
+// ─── PLAN DATA ───────────────────────────────────────────────────────────────
+const PLAN_START = new Date('2026-03-01'); // Week 1 starts March 1
+
+const weeks = [
+  // Q1
+  { w:1,  phase:"Consolidar Lanzamiento", action:"Audit completo DSPs: Spotify for Artists, Apple Music, YouTube. Activar Canvas en QQV. Verificar metadata (género: Alternative/Rock, idioma: Spanish). Bio actualizada con narrativa Pirañas→Los Revéz. Reclamar perfil Deezer, Tidal, Amazon Music.", area:"DSP & Streaming", kpi:"100% perfiles completos y optimizados", pending:false },
+  { w:2,  phase:"Consolidar Lanzamiento", action:"Segunda oleada de prensa con Jaque: follow-up a medios que no publicaron. Target: Shock.co, El Tiempo Cultura, Semana, Cromos. Ángulo: heavy rotation Radioacktiva + historia Pirañas→Los Revéz. Diego activa red personal.", area:"Prensa & Medios", kpi:"2 publicaciones nuevas en medios nacionales", pending:false },
+  { w:3,  phase:"Consolidar Lanzamiento", action:"Pitch editorial Spotify para Sencillo 2 (7 días antes del lanzamiento — no repetir el error del Sencillo 1). Contactar curators independientes de rock en español vía Groover ($50-80 USD). Target: Rock en Español, Rock Latino, Indie Latinoamérica.", area:"DSP & Streaming", kpi:"Pitch editorial enviado. 10+ curators contactados.", pending:false },
+  { w:4,  phase:"Consolidar Lanzamiento", action:"Reencuadrar el concurso de Radioacktiva: añadir mecánica de escalada — 5K IG = DJ salta, meta mayor = DJ salta en ropa interior. Activar WhatsApp Business: seeding con los primeros 50 fans más activos. Primer análisis de datos en Spotify for Artists.", area:"Comunidad & Fans", kpi:"Concurso reencuadrado publicado. WhatsApp activo con 50 contactos.", pending:false },
+  { w:5,  phase:"Radio & Momentum", action:"Fortalecer relación con Radiónica y Radioacktiva: visita o llamada directa a music directors para agradecer y construir. Pedir datos de airplay informalmente. Contactar La Mega Bogotá y W Radio con el argumento de heavy rotation ya confirmada.", area:"Prensa & Medios", kpi:"Reunión con music directors confirmada. 1 emisora adicional en proceso.", pending:false },
+  { w:6,  phase:"Radio & Momentum", action:"Lanzar serie de contenido 'El origen': 3 Reels contando Pirañas→Los Revéz. Diego Correa hace co-post orgánico con audiencia de Los Cocoa. Gonzalo contacta directamente al outlet chileno que sigue a la banda en IG: mensaje personal, no press release.", area:"Contenido Digital", kpi:"3 Reels publicados. Co-post Los Cocoa publicado. Contacto Chile iniciado.", pending:false },
+  { w:7,  phase:"Radio & Momentum", action:"Construir content bank de 30 piezas: descontar lo ya publicado, identificar cuántas quedan por producir. Calendario editorial en Canva. Formatos prioritarios: el twist del video QQV como TikTok hook, gear talk con Gonzalo, behind the scenes de ensayos.", area:"Contenido Digital", kpi:"Content bank auditado y activo. Calendario editorial listo.", pending:false },
+  { w:8,  phase:"Radio & Momentum", action:"Revisión de datos: Spotify for Artists, YouTube Analytics, Instagram Insights. ¿Qué ciudades? ¿Qué edad? ¿Qué horarios? Identificar traction en Argentina, México o Chile. Monitor Latino free tier para triangular posición en charts. Informe interno.", area:"Data & Análisis", kpi:"Informe de datos completado. Estrategia ajustada.", pending:false },
+  { w:9,  phase:"Preparación Sencillo 2", action:"Pitch editorial Sencillo 2 a Spotify — 7 días antes del lanzamiento, sin excepción. Coordinar con Jaque press release del Sencillo 2. Campaña de expectativa en redes: ¿qué viene? sin revelar título. Diego genera intriga desde sus cuentas personales.", area:"DSP & Streaming", kpi:"Pitch editorial enviado. Campaña de expectativa activa.", pending:false },
+  { w:10, phase:"Lanzamiento Sencillo 2", action:"LANZAMIENTO SENCILLO 2. Campaña coordinada: Jaque envía press release, Diego publica en todas sus redes, lanzamiento simultáneo en todos los DSPs. Solicitar inclusión en Radiónica y Radioacktiva. WhatsApp broadcast: escucha anticipada 24h para true fans.", area:"DSP & Streaming", kpi:"500+ streams en 48h. WhatsApp: primer contenido exclusivo enviado.", pending:false },
+  { w:11, phase:"Sencillo 2 Momentum", action:"Colaboración de contenido con artista indie colombiano: co-post, historia cruzada. Usar red Bizarro/Sony para conectar. Mapear en reunión la red de Diego Correa en México: quién específicamente, en qué capacidad, qué haría si recibiera la canción hoy.", area:"Relaciones de Industria", kpi:"1 colaboración de contenido ejecutada. Red México mapeada.", pending:true },
+  { w:12, phase:"Revisión Q1", action:"Revisión Q1 completa: streams, oyentes mensuales, cobertura de prensa, radio, redes, WhatsApp. Benchmark vs. semana 1. Evaluar estado de la relación con Jaque. Primer chequeo del concurso Radioacktiva. Ajustar plan Q2.", area:"Data & Análisis", kpi:"Revisión completada. 1,500+ monthly listeners. Ajustes Q2 documentados.", pending:false },
+  // Q2
+  { w:13, phase:"Operación Morat — Nodo 1", action:"Baterista activa contacto con Walter Komm (management Morat): conversación casual, sin pitch. Gonzalo contacta Breakfast Live como colega de industria. EPK actualizado con datos reales de radio y streaming entregado. Iniciar búsqueda de management formal.", area:"Relaciones de Industria", kpi:"Contacto Komm iniciado. EPK entregado a Breakfast Live.", pending:false },
+  { w:14, phase:"Operación Morat — Nodo 2", action:"Gonzalo activa al #2 del Movistar Arena: reunión informal, no pitch. Objetivo: que sepa que Los Revéz existen y que Diego Sáenz está involucrado. Proceso de management: primeras conversaciones con candidatos identificados.", area:"Relaciones de Industria", kpi:"Reunión Arena confirmada. 3+ nombres de management recopilados.", pending:false },
+  { w:15, phase:"Operación Morat — Nodo 3", action:"Gonzalo activa al GM del Movistar Arena desde la relación de Bizarro: café, no pitch. Con los 3 nodos activados, evaluar temperatura antes de escalar. Proceso de management: segunda ronda de conversaciones.", area:"Relaciones de Industria", kpi:"Los 3 nodos Morat activados. 1+ conversación de management avanzada.", pending:false },
+  { w:16, phase:"Lanzamiento Sencillo 3", action:"LANZAMIENTO SENCILLO 3. Pitch editorial enviado 7 días antes. Jaque coordina press release. Campaña TikTok agresiva: mínimo 5 videos en la semana del lanzamiento. WhatsApp: escucha anticipada 24h para true fans.", area:"DSP & Streaming", kpi:"800+ streams primera semana. TikTok: 5 videos publicados.", pending:false },
+  { w:17, phase:"Operación Morat — Pitch", action:"Con los 3 nodos calientes: escalar la conversación con Walter Komm. Mencionar el interés en el opening act. El argumento: Diego Sáenz, 3 sencillos con heavy rotation, sold-out show en abril. No es pedir un favor — es presentar un activo comercial.", area:"Relaciones de Industria", kpi:"Conversación sobre opening act iniciada con al menos 1 vía.", pending:false },
+  { w:18, phase:"Preparación Show Abril", action:"Preparación final del show de lanzamiento (100-150 cap). Diego activa red completa para sold out. Jaque coordina cobertura de prensa. Brief de producción: calidad visual máxima — el footage de este show ES el material del pitch Morat. Contratar equipo de grabación video multi-cámara.", area:"Live & Eventos", kpi:"Show sold out. Equipo de grabación contratado.", pending:false },
+  { w:19, phase:"SHOW DE LANZAMIENTO", action:"SHOW OFICIAL DE LANZAMIENTO. Documentar todo: video multi-cámara, fotos profesionales, contenido en tiempo real. Diego comparte desde sus cuentas durante el show. Jaque gestiona prensa en el evento. WhatsApp: transmisión exclusiva de un momento para true fans.", area:"Live & Eventos", kpi:"Show sold out. 3+ medios cubriendo. Footage profesional obtenido.", pending:false },
+  { w:20, phase:"Post-Show Capitalización", action:"Publicar highlights del show: mejores Reels, fotos profesionales, clip del momento más potente. Jaque envía nota post-show. Highlight reel de 2 min en YouTube. Este contenido va directo al pitch package Morat.", area:"Contenido Digital", kpi:"Highlight reel publicado. 10,000+ vistas en primera semana.", pending:false },
+  { w:21, phase:"Pitch Package Morat", action:"Preparar pitch package formal: highlight reel del show (2 min), estadísticas actualizadas (streams, radio, prensa, redes), bio de Diego, carta de presentación. Entregar vía Walter Komm Y vía Breakfast Live simultáneamente.", area:"Relaciones de Industria", kpi:"Pitch package completo entregado por ambas vías.", pending:false },
+  { w:22, phase:"Lanzamiento Sencillo 4", action:"LANZAMIENTO SENCILLO 4. Pitch editorial 7 días antes. Gonzalo contacta directamente el outlet chileno: historia personal de chileno construyendo banda en Bogotá. WhatsApp: escucha anticipada para true fans.", area:"DSP & Streaming", kpi:"1,000+ streams primera semana. Contacto Chile: respuesta obtenida.", pending:false },
+  { w:23, phase:"Decisión Morat", action:"Follow-up respetuoso a Komm y Breakfast Live: un solo mensaje, no más. Si silencio: activar al #2 del Arena como influencia adicional. Evaluar artistas alternativos para opening act: Juanes (si hay tour), actos internacionales mid-tier vía Breakfast Live.", area:"Relaciones de Industria", kpi:"Respuesta clara de al menos 1 vía. Plan B de opening act identificado.", pending:false },
+  { w:24, phase:"Revisión Semestral", action:"Revisión semestral completa. Si Morat confirmado: reestructurar Q3 alrededor del Arena. Si no: activar Plan B (evento propio 400-500 cap, Los Revéz headliners). Estado de management: ¿hay candidato viable? Evaluar umbral de The Orchard.", area:"Data & Análisis", kpi:"5,000+ monthly listeners. Decisión Morat clara. Plan Q3 definido.", pending:false },
+  // Q3-A (Morat)
+  { w:25, phase:"Anuncio Arena", action:"ANUNCIO OFICIAL: Los Revéz como opening act de Morat en Movistar Arena. Diego anuncia desde su cuenta. Jaque coordina explosión de prensa simultánea. No revelar número de fechas — solo 'Movistar Arena, agosto 2026'.", area:"Prensa & Medios", kpi:"Anuncio publicado. 5+ medios cubriendo en 48h. Spike en Spotify.", pending:false },
+  { w:26, phase:"Post-Anuncio Lanzamiento S5", action:"LANZAMIENTO SENCILLO 5: 48-72h después del anuncio para capitalizar el pico de atención. Pitch editorial con ángulo: 'la banda que abre para Morat lanza nuevo sencillo'. WhatsApp: contenido exclusivo de backstage para true fans.", area:"DSP & Streaming", kpi:"2,000+ streams primera semana.", pending:false },
+  { w:27, phase:"Expansión Internacional", action:"Jaque coordina outreach a medios internacionales: Indie Hoy (ARG), Sopitas (MX), La Factoría del Ritmo (ESP). Diego Correa activa red México con algo concreto que contar. González activa mercado chileno con el ángulo del Arena.", area:"Prensa & Medios", kpi:"2+ coberturas internacionales. México: 1 curator o medio contactado.", pending:false },
+  { w:28, phase:"Producción Show Arena", action:"Rehearsal intensivo. Set list de opening act (25-30 min). Coordinación rider técnico con producción del Arena/Breakfast Live. Documentar ensayos para la serie 'El camino al Arena'. Lanzar merch anticipatorio: camiseta + poster del show.", area:"Live & Eventos", kpi:"Set list finalizado. Rider aprobado. Merch disponible online.", pending:false },
+  { w:29, phase:"Pre-Arena Amplificación", action:"Explorar con Radioacktiva activación especial para Jingle Bell Rock: plantear la idea del stunt ahora, mientras la relación está caliente. Decisión de timing del EP completo: ¿lanzar antes o después del show del Arena?", area:"Marca & Alianzas", kpi:"Conversación Jingle Bell Rock iniciada. Timing EP definido.", pending:false },
+  { w:30, phase:"Pre-Arena Amplificación", action:"Serie 'El camino al Arena': cada integrante cuenta qué significa este momento. Narrative arc: 'de los colegios al Movistar Arena — no llegamos tarde, llegamos distinto'. Semilla pública del álbum: 'estamos trabajando en algo más grande'.", area:"Contenido Digital", kpi:"Serie activa. Crecimiento acelerado de seguidores. Semilla álbum plantada.", pending:false },
+  { w:31, phase:"Grammy Latino", action:"Ventana de sometimiento Grammy Latino (julio-agosto). Registrar EP en Latin Recording Academy. Jaque prepara comunicado: 'Los Revéz someten su EP a los Latin Grammy'. Activar red Sony/Bizarro para contacto en la Academia.", area:"Prensa & Medios", kpi:"EP sometido. Comunicado de prensa publicado.", pending:false },
+  { w:32, phase:"MOVISTAR ARENA", action:"PRIMERA FECHA — MOVISTAR ARENA. Fotógrafo profesional y video multi-cámara. Diego comparte en tiempo real desde backstage. Jaque con periodistas acreditados. WhatsApp: mensaje exclusivo de backstage para true fans antes del show.", area:"Live & Eventos", kpi:"Show ejecutado. Cobertura en 5+ medios. Footage profesional completo.", pending:false },
+  { w:33, phase:"MOVISTAR ARENA", action:"FECHAS RESTANTES DEL ARENA. Contenido diferente por cada fecha — no repetir el mismo clip. Historias de backstage, momentos con el público. Cada fecha es una nueva oportunidad de contenido y una nueva oleada de streams.", area:"Live & Eventos", kpi:"Contenido único publicado por fecha. Spike visible en Spotify for Artists.", pending:false },
+  { w:34, phase:"Post-Arena", action:"Mini-documental de la experiencia Movistar Arena (5-8 min en YouTube). Jaque coordina oleada de prensa post-shows con estadísticas reales. Pitch a festivales 2027 con el argumento: 'opening act del Movistar Arena de Morat'.", area:"Prensa & Medios", kpi:"Mini-documental publicado. 50,000+ streams acumulados. 3+ festivales contactados.", pending:false },
+  { w:35, phase:"Post-Arena Expansión", action:"Con el momentum del Arena: contactar a The Orchard. ¿Estamos en el umbral de la conversación? Evaluar métricas contra el indicador de 50K seguidores comprometidos. OneRPM: ¿es el momento de esa conversación?", area:"Estrategia & Desarrollo", kpi:"Evaluación The Orchard completada. Gap hacia 50K identificado.", pending:false },
+  { w:36, phase:"Revisión Q3", action:"Revisión de 9 meses. Métricas post-Arena. ¿Hay contacto inbound de sellos? Evaluar estado de management: ¿hay alguien en el rol? Ajustar plan Q4 según momentum real.", area:"Data & Análisis", kpi:"25,000+ monthly listeners. Management: situación resuelta.", pending:false },
+  // Q4
+  { w:37, phase:"Momentum Q4", action:"Campaña 'El año que Los Revéz llegaron': contenido retrospectivo, hitos reales, estadísticas reales. Participar en tendencias de fin de año en TikTok. Amplificar cualquier uso orgánico de la música de terceros.", area:"Contenido Digital", kpi:"Post con mayor engagement orgánico del año.", pending:false },
+  { w:38, phase:"Jingle Bell Rock", action:"JINGLE BELL ROCK — RADIOACKTIVA. Diego Sáenz trabaja al público durante el cambio de set. Ganador del concurso anunciado en vivo en el escenario antes del set. Si se alcanzó la meta: DJ ejecuta su promesa. El stunt se graba deliberadamente para contenido.", area:"Live & Eventos", kpi:"Show ejecutado con stunt. Contenido del stunt: 20,000+ vistas.", pending:false },
+  { w:39, phase:"Listas de Fin de Año", action:"Outreach a medios para listas de fin de año: 'revelaciones del rock colombiano 2026'. Jaque coordina el pitch. La historia de crecimiento del año ES la noticia. Someter a premios de música colombiana (Premios Shock u equivalente).", area:"Prensa & Medios", kpi:"Mención en 3+ listas de fin de año. 1+ nominación a premio.", pending:false },
+  { w:40, phase:"Spotify Wrapped", action:"Publicar Spotify Wrapped de la banda con datos reales. Diego agradece desde su cuenta personal amplificando los datos de la banda. WhatsApp: mensaje especial de fin de año con contenido exclusivo para true fans.", area:"Comunidad & Fans", kpi:"Post Wrapped con máximo reach. WhatsApp: mayor tasa de apertura del año.", pending:false },
+  { w:41, phase:"Pitch a Sellos", action:"Preparar pitch deck completo para sellos: historia de la banda, crecimiento mes a mes, cobertura de prensa, shows, radio, proyección 2027. Usar red Sony/Bizarro para introducción directa a A&Rs. Target principal: The Orchard si cerca del umbral.", area:"Estrategia & Desarrollo", kpi:"Deck completo. Entregado a 3+ A&Rs vía intro directa.", pending:false },
+  { w:42, phase:"Colombia Music Market", action:"Asistir o participar en Colombia Music Market o eventos de industria de fin de año. Visibilidad B2B: promotores, sellos, supervisores musicales. Los Revéz como 'Zero-Friction Asset' — Revéz Records y AdI como diferenciadores.", area:"Relaciones de Industria", kpi:"3+ reuniones con industry players. 1 conversación avanzada con sello/distribuidora.", pending:false },
+  { w:43, phase:"Anuncio Álbum", action:"Anuncio del próximo proyecto: 'algo más grande viene'. Diego hace el anuncio desde su cuenta. Activar lista de espera en WhatsApp para el álbum. Los breadcrumbs plantados desde Q3 hacen que el anuncio se sienta inevitable.", area:"Estrategia & Desarrollo", kpi:"Anuncio publicado. 200+ personas en lista de espera álbum.", pending:false },
+  { w:44, phase:"Lanzamiento Sencillo 6", action:"LANZAMIENTO SENCILLO 6 o último corte del EP. Pitch agresivo editorial. Activar toda la red de prensa construida durante el año. WhatsApp: escucha anticipada para true fans. Este lanzamiento es también el setup para el álbum.", area:"DSP & Streaming", kpi:"1,000+ streams primera semana. 500+ pre-saves antes del lanzamiento.", pending:false },
+  { w:45, phase:"Infraestructura", action:"Auditar toda la infraestructura digital: bio actualizada con imágenes del año, fotos de prensa actualizadas, links correctos, Spotify Canvas actualizado. Auditar WhatsApp Business: ¿está funcionando como canal de true fans?", area:"Marca & Alianzas", kpi:"100% perfiles actualizados. WhatsApp: evaluación de efectividad completada.", pending:false },
+  { w:46, phase:"EPK 2.0", action:"Construir EPK 2.0 con todos los logros del año: radio, shows, prensa, streams, Grammy si aplica. Este es el documento de apertura para 2027. Base de datos de prensa actualizada: 30+ contactos directos.", area:"Prensa & Medios", kpi:"EPK 2.0 completo. Base de datos de prensa actualizada.", pending:false },
+  { w:47, phase:"Relaciones 2027", action:"Construir relaciones con 5 creadores de contenido de música en Colombia y México. Engagement genuino — no campañas pagadas. Contactar curators de playlists que incluyeron la música y agradecer directamente.", area:"Comunidad & Fans", kpi:"5 relaciones con creadores iniciadas. Top curators contactados.", pending:false },
+  { w:48, phase:"Cierre Financiero", action:"Evaluación financiera del año: royalties SAYCO, distribuidora, YouTube, merch, shows. Números reales informan negociación con sellos. Revisar estado del recoupment de la inversión inicial.", area:"Estrategia & Desarrollo", kpi:"Reporte financiero completado. Recoupment: porcentaje recuperado documentado.", pending:false },
+  { w:49, phase:"Plan 2027", action:"Definir objetivos 2027 con la banda: ¿álbum debut? ¿gira regional? ¿firma con sello o distribuidora? Construir roadmap del próximo año. Esta reunión es tan importante como la del martes de lanzamiento.", area:"Estrategia & Desarrollo", kpi:"Plan 2027 borrador aprobado por la banda.", pending:true },
+  { w:50, phase:"Plan 2027", action:"Identificar qué recursos se necesitan para 2027 que no existían en 2026: ¿manager confirmado? ¿presupuesto de producción? ¿equipo de soporte? ¿distribuidora con servicios? La diferencia entre años no puede ser solo más trabajo de los mismos tres.", area:"Estrategia & Desarrollo", kpi:"Gaps de recursos 2027 identificados con plan de obtención.", pending:false },
+  { w:51, phase:"Cierre", action:"Celebración interna y reconocimiento de logros. Jaque coordina nota de prensa de cierre de año con hitos del año. Diego comparte el resumen desde su cuenta. Este post es la apertura de la narrativa 2027.", area:"Prensa & Medios", kpi:"Nota de cierre publicada. Narrativa 2027 establecida públicamente.", pending:false },
+  { w:52, phase:"REVISIÓN ANUAL", action:"Revisión anual completa: streams totales, oyentes pico, prensa ganada, shows realizados, ingresos, crecimiento de redes, estado de relaciones con sellos. Evaluar todas las conversaciones de industria abiertas. Presentar informe al equipo. Lanzar 2027.", area:"Data & Análisis", kpi:"50,000+ monthly listeners objetivo. Deck sello listo. Plan 2027 activo.", pending:false },
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentWeek = 1;
+let data = {}; // { weekNum: { tasks: [{text, done}], notes: '' } }
+
+function getStorageKey() { return 'losrevez_tracker_v1'; }
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(getStorageKey());
+    if (raw) data = JSON.parse(raw);
+  } catch(e) { data = {}; }
+}
+
+function saveData() {
+  try { localStorage.setItem(getStorageKey(), JSON.stringify(data)); } catch(e) {}
+}
+
+function getWeekData(w) {
+  if (!data[w]) data[w] = { tasks: [], notes: '' };
+  return data[w];
+}
+
+// ─── CURRENT WEEK CALCULATION ────────────────────────────────────────────────
+function calcCurrentWeek() {
+  const now = new Date();
+  const diff = Math.floor((now - PLAN_START) / (7 * 24 * 60 * 60 * 1000));
+  return Math.max(1, Math.min(52, diff + 1));
+}
+
+function getWeekDateRange(w) {
+  const start = new Date(PLAN_START);
+  start.setDate(start.getDate() + (w - 1) * 7);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  const fmt = d => d.toLocaleDateString('es-CO', { day:'numeric', month:'short' });
+  return `${fmt(start)} — ${fmt(end)}`;
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  const realWeek = calcCurrentWeek();
+  const wData = weeks[currentWeek - 1];
+  const wd = getWeekData(currentWeek);
+
+  // Header badge
+  document.getElementById('currentWeekBadge').textContent = `SEMANA ${realWeek} DE 52`;
+
+  // Week nav
+  document.getElementById('weekNum').textContent = `SEMANA ${currentWeek}`;
+  document.getElementById('weekDate').textContent = getWeekDateRange(currentWeek);
+  document.getElementById('prevBtn').disabled = currentWeek <= 1;
+  document.getElementById('nextBtn').disabled = currentWeek >= 52;
+
+  // Status
+  const dot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  if (currentWeek < realWeek) {
+    dot.className = 'status-dot done';
+    statusText.textContent = 'Semana pasada';
+  } else if (currentWeek === realWeek) {
+    dot.className = 'status-dot active';
+    statusText.textContent = 'Semana actual';
+  } else {
+    dot.className = 'status-dot future';
+    statusText.textContent = 'Semana futura';
+  }
+
+  // Progress dots
+  const dotsEl = document.getElementById('weekDots');
+  dotsEl.innerHTML = '';
+  for (let i = 1; i <= 52; i++) {
+    const d = document.createElement('div');
+    d.className = 'progress-dot' + (i === currentWeek ? ' current' : i < realWeek ? ' done' : '');
+    d.title = `Semana ${i}`;
+    d.onclick = (w => () => jumpToWeek(w))(i);
+    dotsEl.appendChild(d);
+  }
+
+  // Quarter bars
+  updateQuarterBars(realWeek);
+
+  // Card content
+  document.getElementById('phaseLabel').textContent = wData.phase;
+  document.getElementById('areaLabel').textContent = wData.area;
+  document.getElementById('actionText').textContent = wData.action;
+  document.getElementById('kpiText').textContent = wData.kpi;
+  document.getElementById('pendingTag').style.display = wData.pending ? 'block' : 'none';
+
+  // Checklist — default tasks from plan
+  const defaultTasks = getDefaultTasks(wData);
+  // Merge: default tasks that don't exist yet in wd.tasks get added
+  defaultTasks.forEach(t => {
+    if (!wd.tasks.find(x => x.text === t)) {
+      wd.tasks.unshift({ text: t, done: false, isDefault: true });
+    }
+  });
+  saveData();
+
+  const cl = document.getElementById('checklist');
+  cl.innerHTML = '';
+  wd.tasks.forEach((task, i) => {
+    const item = document.createElement('div');
+    item.className = 'check-item' + (task.done ? ' checked' : '');
+    item.innerHTML = `
+      <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${i})">
+      <span class="check-label">${escHtml(task.text)}</span>
+      <button onclick="deleteTask(${i})" style="background:none;border:none;cursor:pointer;color:#ccc;font-size:16px;margin-left:auto;padding:0 4px;" title="Eliminar">×</button>
+    `;
+    cl.appendChild(item);
+  });
+
+  // Notes
+  document.getElementById('notesArea').value = wd.notes || '';
+  document.getElementById('newTaskInput').value = '';
+  document.getElementById('saveConfirm').classList.remove('show');
+
+  // Week list
+  renderWeekList();
+}
+
+function getDefaultTasks(wData) {
+  // Extract bullet-like tasks from the action string
+  const sentences = wData.action.split(/\.\s+/).filter(s => s.length > 10);
+  return sentences.slice(0, 4).map(s => s.replace(/^[A-Z\s]+:\s/, '').trim());
+}
+
+function updateQuarterBars(realWeek) {
+  const quarters = [
+    { id:'q1bar', start:1, end:12 },
+    { id:'q2bar', start:13, end:24 },
+    { id:'q3bar', start:25, end:36 },
+    { id:'q4bar', start:37, end:52 },
+  ];
+  quarters.forEach(q => {
+    const weeksIn = q.end - q.start + 1;
+    const done = Math.max(0, Math.min(realWeek - q.start, weeksIn));
+    const pct = Math.round((done / weeksIn) * 100);
+    document.getElementById(q.id).style.width = pct + '%';
+  });
+}
+
+function renderWeekList() {
+  const realWeek = calcCurrentWeek();
+  const el = document.getElementById('weekList');
+  el.innerHTML = '';
+  weeks.forEach(w => {
+    const div = document.createElement('div');
+    div.className = 'week-mini' + (w.w === currentWeek ? ' current' : '');
+    div.innerHTML = `
+      <span class="week-mini-num">S${w.w}</span>
+      <span class="week-mini-phase">${w.phase}</span>
+      <span class="week-mini-action">${w.action.substring(0, 80)}...</span>
+      <span class="week-mini-area">${w.area}</span>
+    `;
+    div.onclick = () => jumpToWeek(w.w);
+    el.appendChild(div);
+  });
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+function changeWeek(dir) {
+  currentWeek = Math.max(1, Math.min(52, currentWeek + dir));
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function jumpToWeek(w) {
+  currentWeek = w;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function jumpToCurrentWeek() {
+  currentWeek = calcCurrentWeek();
+  render();
+}
+
+function toggleTask(i) {
+  const wd = getWeekData(currentWeek);
+  wd.tasks[i].done = !wd.tasks[i].done;
+  saveData();
+  render();
+}
+
+function deleteTask(i) {
+  const wd = getWeekData(currentWeek);
+  wd.tasks.splice(i, 1);
+  saveData();
+  render();
+}
+
+function addTask() {
+  const input = document.getElementById('newTaskInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const wd = getWeekData(currentWeek);
+  wd.tasks.push({ text, done: false, isDefault: false });
+  saveData();
+  render();
+}
+
+function saveNotes() {
+  const wd = getWeekData(currentWeek);
+  wd.notes = document.getElementById('notesArea').value;
+  saveData();
+  const confirm = document.getElementById('saveConfirm');
+  confirm.classList.add('show');
+  setTimeout(() => confirm.classList.remove('show'), 2000);
+}
+
+function toggleList() {
+  const el = document.getElementById('weekList');
+  el.classList.toggle('show');
+  const btn = document.querySelector('.toggle-list-btn');
+  btn.textContent = el.classList.contains('show')
+    ? '▲ Ocultar lista de semanas'
+    : '📋 Ver todas las semanas del plan';
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// keyboard navigation
+document.addEventListener('keydown', e => {
+  if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowLeft') changeWeek(-1);
+  if (e.key === 'ArrowRight') changeWeek(1);
+});
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+loadData();
+currentWeek = calcCurrentWeek();
+render();
+</script>
+</body>
+</html>
